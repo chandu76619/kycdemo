@@ -1,0 +1,175 @@
+NAME: wbd-adapter-service
+LAST DEPLOYED: Mon Oct  7 19:12:45 2024
+NAMESPACE: common-api-uat
+STATUS: pending-install
+REVISION: 1
+TEST SUITE: None
+HOOKS:
+MANIFEST:
+---
+# Source: helm-chart/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wbd-adapter-service-configmap
+  labels:
+    helm.sh/chart: helm-chart-13.24.0-uat
+    app.kubernetes.io/name: wbd-adapter-service
+    app.kubernetes.io/instance: wbd-adapter-service
+    app.kubernetes.io/version: "13.24.0-uat"
+    app.kubernetes.io/managed-by: Helm
+data:
+  database: https://localhost:3306
+  redis: https://localhost:6379
+  wbd.alg: RS256
+  wbd.aud: default.any-apac.stg.api.discomax.com
+  wbd.brandId: 9569662c-5fdd-4cd3-9b34-20e7a312de50
+  wbd.environment: non_prod
+  wbd.iss: https://api-uat.starhub.com/common-listener/uat/ott/v1/max/getjwks
+  wbd.jwt_expireTime: "16"
+  wbd.jwt_kid: 07dbbfe4-3236-40f5-a572-0d1291aab282
+  wbd.partnerId: 9ce7cd5d-bfab-4221-96da-e2502772ee74
+  wbd.provider: STARHUB
+  wbd.provisionUrl: https://default.any-apac.stg.api.discomax.com/gauth/integration-api/v2/event/
+  wbd.redirectUrl: https://default.any-apac.stg.api.discomax.com/gauth/broker/complete/
+  wbd.sign_kid: 5d1a110e-e53d-4428-8a92-6c676d21435c
+  wbd.subscriptionsUrl: https://default.any-apac.stg.api.discomax.com/gauth/integration-api/v2/subscriptions/
+  wbd.version: /v1/max
+---
+# Source: helm-chart/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: wbd-adapter-service
+  labels:
+    helm.sh/chart: helm-chart-13.24.0-uat
+    app.kubernetes.io/name: wbd-adapter-service
+    app.kubernetes.io/instance: wbd-adapter-service
+    app.kubernetes.io/version: "13.24.0-uat"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8080
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: wbd-adapter-service
+    app.kubernetes.io/instance: wbd-adapter-service
+---
+# Source: helm-chart/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wbd-adapter-service
+  labels:
+    helm.sh/chart: helm-chart-13.24.0-uat
+    app.kubernetes.io/name: wbd-adapter-service
+    app.kubernetes.io/instance: wbd-adapter-service
+    app.kubernetes.io/version: "13.24.0-uat"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: wbd-adapter-service
+      app.kubernetes.io/instance: wbd-adapter-service
+  template:
+    metadata:
+      annotations:
+        sidecar.istio.io/inject: "true"
+        sidecar.istio.io/proxyCPU: 100m
+        sidecar.istio.io/proxyCPULimit: 100m
+        sidecar.istio.io/proxyMemory: 256Mi
+        sidecar.istio.io/proxyMemoryLimit: 256Mi
+      labels:
+        app.kubernetes.io/name: wbd-adapter-service
+        app.kubernetes.io/instance: wbd-adapter-service
+        maistra.io/expose-route: 'true'
+    spec:
+      securityContext:
+        {}
+      containers:
+        - name: wbd-adapter-service
+          securityContext:
+            {}
+          image: "image-registry.openshift-image-registry.svc:5000/common-api-uat/wbd-adapter-service:13.24.0-uat"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          resources:
+            limits:
+              cpu: 250m
+              memory: 1000Mi
+            requests:
+              cpu: 150m
+              memory: 500Mi
+          envFrom:
+          - configMapRef:
+              name: wbd-adapter-service-configmap
+         # - secretRef:
+           #   name: wbd-adapter-service-configsecret
+          env:
+            - name: TZ
+              value: GMT+8
+---
+# Source: helm-chart/templates/hpa.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: wbd-adapter-service
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1 
+    name: wbd-adapter-service
+    kind: Deployment
+  minReplicas: 1
+  maxReplicas: 1
+  metrics:
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization 
+        averageUtilization: 80
+---
+# Source: helm-chart/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: wbd-adapter-service
+  labels:
+    helm.sh/chart: helm-chart-13.24.0-uat
+    app.kubernetes.io/name: wbd-adapter-service
+    app.kubernetes.io/instance: wbd-adapter-service
+    app.kubernetes.io/version: "13.24.0-uat"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    haproxy.router.openshift.io/timeout: 100s
+spec:
+  tls:
+    - hosts:
+        - "wbd-adapter-service-uat.apps.shc.mspnp.starhubsg.sh.inc"
+      secretName: tls-secret
+  rules:
+    - host: "wbd-adapter-service-uat.apps.shc.mspnp.starhubsg.sh.inc"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: wbd-adapter-service
+                port:
+                  number: 8080
+
+NOTES:
+1. Get the application URL by running these commands:

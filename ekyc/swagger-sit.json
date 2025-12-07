@@ -1,0 +1,234 @@
+{
+  "swagger" : "2.0",
+  "info" : {
+    "version" : "1.0.0",
+    "title" : "ekyc-common-service Rest APIs"
+  },
+  "host" : "ekyc-common-service-sit.apps.shc.mspnp.starhubsg.sh.inc",
+  "basePath" : "/ekyc",
+  "tags" : [ {
+    "name" : "v1/jumio"
+  } ],
+  "schemes" : [ "http", "https" ],
+  "paths" : {
+    "/v1/jumio/{accountId}/credentials/{workflowExecutionId}/parts/{categoryType}" : {
+      "get" : {
+        "tags" : [ "v1/jumio" ],
+        "operationId" : "retrieve images",
+        "parameters" : [ {
+          "name" : "accountId",
+          "in" : "path",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "workflowExecutionId",
+          "in" : "path",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "categoryType",
+          "in" : "path",
+          "required" : true,
+          "type" : "string"
+        } ],
+        "responses" : {
+          "200" : { }
+        }
+      }
+    },
+    "/v1/jumio/workflow-results" : {
+      "get" : {
+        "tags" : [ "v1/jumio" ],
+        "operationId" : "Workflow Execution Results",
+        "parameters" : [ {
+          "name" : "accountId",
+          "in" : "query",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "workflowExecutionId",
+          "in" : "query",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "source",
+          "in" : "query",
+          "required" : true,
+          "type" : "string"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Output type",
+            "schema" : {
+              "$ref" : "#/definitions/CommonResponse"
+            }
+          }
+        }
+      }
+    },
+    "/v1/jumio/processPendingAccounts" : {
+      "post" : {
+        "tags" : [ "v1/jumio" ],
+        "operationId" : "Process Pending Accounts",
+        "responses" : {
+          "200" : { }
+        }
+      }
+    },
+    "/v1/jumio/{accountId}/credentials/{workflowExecutionId}/PDF" : {
+      "get" : {
+        "tags" : [ "v1/jumio" ],
+        "operationId" : "retrieve pdf",
+        "parameters" : [ {
+          "name" : "accountId",
+          "in" : "path",
+          "required" : true,
+          "type" : "string"
+        }, {
+          "name" : "workflowExecutionId",
+          "in" : "path",
+          "required" : true,
+          "type" : "string"
+        } ],
+        "responses" : {
+          "200" : { }
+        }
+      }
+    },
+    "/v1/jumio/workflow-callback" : {
+      "post" : {
+        "tags" : [ "v1/jumio" ],
+        "operationId" : "jumio call back",
+        "parameters" : [ {
+          "in" : "body",
+          "name" : "body",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/definitions/JumioCallBackRequest"
+          }
+        } ],
+        "responses" : {
+          "200" : { }
+        }
+      }
+    },
+    "/v1/jumio/account-creation" : {
+      "post" : {
+        "tags" : [ "v1/jumio" ],
+        "operationId" : "Create Account",
+        "parameters" : [ {
+          "in" : "body",
+          "name" : "body",
+          "required" : true,
+          "schema" : {
+            "$ref" : "#/definitions/Account"
+          }
+        } ],
+        "responses" : {
+          "200" : { }
+        }
+      }
+    }
+  },
+  "definitions" : {
+    "CommonResponse" : {
+      "type" : "object",
+      "properties" : {
+        "status" : {
+          "type" : "string"
+        },
+        "code" : {
+          "type" : "string"
+        },
+        "desc" : {
+          "type" : "string"
+        },
+        "timestamp" : {
+          "type" : "string"
+        },
+        "transactionId" : {
+          "type" : "string"
+        },
+        "responseInfo" : {
+          "type" : "object"
+        }
+      }
+    },
+    "CallBackAccount" : {
+      "type" : "object",
+      "properties" : {
+        "id" : {
+          "type" : "string"
+        },
+        "href" : {
+          "type" : "string"
+        }
+      }
+    },
+    "JumioCallBackRequest" : {
+      "type" : "object",
+      "properties" : {
+        "callbackSentAt" : {
+          "type" : "string"
+        },
+        "userReference" : {
+          "type" : "string"
+        },
+        "workflowExecution" : {
+          "$ref" : "#/definitions/WorkFlowExecution"
+        },
+        "account" : {
+          "$ref" : "#/definitions/CallBackAccount"
+        }
+      }
+    },
+    "WorkFlowExecution" : {
+      "type" : "object",
+      "properties" : {
+        "id" : {
+          "type" : "string"
+        },
+        "href" : {
+          "type" : "string"
+        },
+        "definitionKey" : {
+          "type" : "string"
+        },
+        "status" : {
+          "type" : "string"
+        }
+      }
+    },
+    "WorkFlowDefinition" : {
+      "type" : "object",
+      "required" : [ "key" ],
+      "properties" : {
+        "key" : {
+          "type" : "string"
+        }
+      }
+    },
+    "Account" : {
+      "type" : "object",
+      "required" : [ "customerInternalReference", "source" ],
+      "properties" : {
+        "userReference" : {
+          "type" : "string"
+        },
+        "customerInternalReference" : {
+          "type" : "string",
+          "pattern" : "^[a-zA-Z0-9_-]{1,100}$"
+        },
+        "source" : {
+          "type" : "string"
+        },
+        "callbackUrl" : {
+          "type" : "string"
+        },
+        "workflowDefinition" : {
+          "$ref" : "#/definitions/WorkFlowDefinition"
+        }
+      }
+    }
+  }
+}

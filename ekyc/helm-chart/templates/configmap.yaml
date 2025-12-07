@@ -1,0 +1,16 @@
+{{- if .Values.configmap.enabled -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "helm-chart.fullname" . }}-configmap
+  labels:
+    {{- include "helm-chart.labels" . | nindent 4 }}
+data:
+  {{- range $key, $value := .Values.configmap.data }}
+  {{- if eq $key "clients" }}
+  {{ $key }}: {{ toJson $value | quote }}
+  {{- else }}
+  {{ $key }}: {{ $value | quote }}
+  {{- end }}
+  {{- end }}
+{{- end }}

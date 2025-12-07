@@ -1,0 +1,96 @@
+replicaCount: 1
+name: ''
+image:
+  repository: 'image-registry.openshift-image-registry.svc:5000'
+  pullPolicy: IfNotPresent
+tag: latest
+namespace: ''
+env: dev
+imagePullSecrets: []
+nameOverride: ''
+fullnameOverride: ''
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ''
+podAnnotations:
+  sidecar.istio.io/inject: 'true'
+  sidecar.istio.io/proxyCPU: 50m
+  sidecar.istio.io/proxyMemory: 200Mi
+  sidecar.istio.io/proxyCPULimit: 50m
+  sidecar.istio.io/proxyMemoryLimit: 200Mi
+podSecurityContext: {}
+securityContext: {}
+service:
+  type: ClusterIP
+  port: 8080
+  weight: 100
+probes:
+  enabled: true
+route:
+  host: .apps.shc.mspnp.starhubsg.sh.inc
+  targetPort: 8080
+ingress:
+  enabled: true
+  host: .apps.shc.mspnp.starhubsg.sh.inc
+  pathType: Prefix
+  paths: /
+  tls: []
+resources:
+  limits:
+    cpu: 50m
+    memory: 400Mi
+  requests:
+    cpu: 50m
+    memory: 400Mi
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 80
+  targetMemoryUtilizationPercentage: 80
+configmap:
+  enabled: true
+  SPRING_PROFILES_ACTIVE: dev
+  TZ: GMT+8
+  ADD_PRODUCT_BASKET_HOST_URL: http://mock-api-service-dev.apps.shc.mspnp.starhubsg.sh.inc/api/services/v1/basket/{basketId}/product?bridgeEndpoint=true
+  SUBMIT_BASKET_ORDER_HOST_URL: http://mock-api-service-dev.apps.shc.mspnp.starhubsg.sh.inc/api/services/v1/account/{accountId}/order/basket/{basketId}?bridgeEndpoint=true
+  RETRIEVE_CUSTOMER_HOST_URL: https://starhub--csupdate.my.salesforce.com/services/apexrest/BrnServices?bridgeEndpoint=true
+  SALESFORCE_TOKEN_URL: https://starhub--csupdate.sandbox.my.salesforce.com/services/oauth2/token
+  OSS_GET_STATUS_HOST_URL: http://mock-api-service-dev.apps.shc.mspnp.starhubsg.sh.inc/api/oss/get/status/response?bridgeEndpoint=true
+  CANCEL_INFLIGHT_ORDER_HOST_URL: http://mock-api-service-dev.apps.shc.mspnp.starhubsg.sh.inc/api/sf/cancel/inflight/response?bridgeEndpoint=true
+  SF_MODIFY_INFLIGHT_HOST_URL: https://starhub--csupdate.sandbox.my.salesforce.com/services/apexrest/MyRepublic/InflightOrder?bridgeEndpoint=true
+  SUBMIT_TP_RRR_URL: http://mock-api-service-dev.apps.shc.mspnp.starhubsg.sh.inc/api/service/service-ordering/v1/submit-tp-rrr?bridgeEndpoint=true
+  SUBMIT_NEW_INFLIGHT_ORDER_HOST_URL: http://mock-api-service-dev.apps.shc.mspnp.starhubsg.sh.inc/api/submitInflightOrder?bridgeEndpoint=true
+  MODIFY_INFLIGHT_OSS_HOST_URL: https://iprotb.starhubsg.sh.inc:9443/api/dseRest/EUCRevisionNewOrder?bridgeEndpoint=true
+  MODIFY_TP_RRR_URL: http://mock-api-service-dev.apps.shc.mspnp.starhubsg.sh.inc/api/modifytprrr?bridgeEndpoint=true
+  OSS_GET_TOKEN_REST_URL: http://mock-api-service-dev.apps.shc.mspnp.starhubsg.sh.inc/api/token?bridgeEndpoint=true
+  CREATE_NEW_ORDER_HOST_URL: http://mock-api-service-dev.apps.shc.mspnp.starhubsg.sh.inc/api/service/service-ordering/v1/create-new-order?bridgeEndpoint=true
+  OCP_TOKEN_HOST_URL: https://sso-nonprod-sso.apps.shc.mspnp.starhubsg.sh.inc/auth/realms/api/protocol/openid-connect/token?bridgeEndpoint=true
+  OCP_DOWNLOAD_DOCUMENT_HOST_URL: https://document-management-dev.apps.shc.mspnp.starhubsg.sh.inc/common/document-management/v1/document/{documentId}?bridgeEndpoint=true
+  
+  WHOLESALE_ORDER_GET_PRODUCT_CATAGORY: http://mock-api-service-dev.apps.shc.mspnp.starhubsg.sh.inc/api/catalogue/{catalogueId}/category/{categoryId}/offers?bridgeEndpoint=true
+  WHOLESALE_ORDER_CREATE_BASKET: http://mock-api-service-dev.apps.shc.mspnp.starhubsg.sh.inc/api/account/{accountId}/basket?bridgeEndpoint=true
+  WHOLESALE_ORDER_ADD_OFFER_TOBASKET: http://mock-api-service-dev.apps.shc.mspnp.starhubsg.sh.inc/api/basket/{basketId}/offer?bridgeEndpoint=true
+  WHOLESALE_ORDER_OVVERRIDE_ATTRIBUTE: http://mock-api-service-dev.apps.shc.mspnp.starhubsg.sh.inc/api/basket/{basketId}/offer/{baasOfferId}/attribute?bridgeEndpoint=true
+  WHOLESALE_ORDER_ADD_ADDITIONALDATA_TO_BASKET_ITEM: http://mock-api-service-dev.apps.shc.mspnp.starhubsg.sh.inc/api/basket/{basketId}/offer/{baasOfferId}/additionalQualificationData?bridgeEndpoint=true
+  WHOLESALE_ORDER_SUBMIT_BASKET_ORDER_PROCESS: http://mock-api-service-dev.apps.shc.mspnp.starhubsg.sh.inc/api/account/{accountId}/order/basket/{basketId}?bridgeEndpoint=true
+  
+  WHOLESALE_ORDER_ADD_PRODUCT_BASKET_HOST_URL: http://mock-api-service-dev.apps.shc.mspnp.starhubsg.sh.inc/api/services/v1/basket/{basketId}/product?bridgeEndpoint=true
+  WHOLESALE_SUBMIT_BASKET_ORDER_HOST_URL: http://mock-api-service-dev.apps.shc.mspnp.starhubsg.sh.inc/api/services/v1/account/{accountId}/order/basket/{basketId}?bridgeEndpoint=true
+  WHOLESALE_CREATE_BASKET_HOST_URL: http://mock-api-service-dev.apps.shc.mspnp.starhubsg.sh.inc/api/services/v1/account/{accountId}/basket?bridgeEndpoint=true
+  WHOLESALE_ADD_MACD_OFFER_HOST_URL: http://mock-api-service-dev.apps.shc.mspnp.starhubsg.sh.inc/api/services/v1/subscription/{subscriptionId}/macdBaskets?bridgeEndpoint=true
+  WHOLESALE_OVERRIDE_ATTRIBUTE_HOST_URL: http://mock-api-service-dev.apps.shc.mspnp.starhubsg.sh.inc/api/services/v1/basket/{basketId}/offer/{baasOfferId}/attribute?bridgeEndpoint=true
+  WHOLESALE_ADD_ADDITIONAL_DATA_BASKET_HOST_URL: http://mock-api-service-dev.apps.shc.mspnp.starhubsg.sh.inc/api/services/v1/basket/{basketId}/offer/{baasOfferId}/additionalQualificationData?bridgeEndpoint=true
+  
+  MODIFY_TP_RELOCATION_URL: http://mock-api-service-dev.apps.shc.mspnp.starhubsg.sh.inc/api/modify/tp/relocation?bridgeEndpoint=true
+  SUBMIT_TP_RELOCATION_URL: http://mock-api-service-dev.apps.shc.mspnp.starhubsg.sh.inc/api/submit/tp/relocation?bridgeEndpoint=true
+  OSS_DEPARTMENT: Access Network Services (221)
+  IS_SSL_REQUIRED: false
+  OSS_CERTIFICATE_PATH: /mnt/oss/OSS_JKS
+  OCP_CERTIFICATE_PATH: classpath:ocp.jks
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+

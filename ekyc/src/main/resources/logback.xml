@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE xml>
+<configuration scan="true" scanPeriod="30 seconds">
+
+    <property name="IS_DEBUG" value="${debug_mode:-false}" />
+
+    <!-- TRX_ID -->
+    <!-- API_CODE -->
+    <!-- ACTION -->
+    <!-- RESPONSE_TIME -->
+    <!-- EXCEPTION -->
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>[timestamp:%d{yyyy-MM-dd HH:mm:ss.SSS}][hostname:${HOSTNAME}][logLevel:%-5level][transactionId:%X{TRX_ID}][apiCode:%X{API_CODE}][action:%X{ACTION:-SYSTEM}][responseTime:%X{RESPONSE_TIME}][exception:%X{EXCEPTION}][message:%msg]%n
+            </pattern>
+        </encoder>
+    </appender>
+
+    <if condition='property("IS_DEBUG").equalsIgnoreCase("true")'>
+        <then>
+            <root level="DEBUG">
+                <appender-ref ref="STDOUT"/>
+            </root>
+        </then>
+        <else>
+            <root level="INFO">
+                <appender-ref ref="STDOUT"/>
+            </root>
+        </else>
+    </if>
+
+</configuration>
